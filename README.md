@@ -1,6 +1,7 @@
 # Meu Álbum · Copa 2026 — Vercel + Firebase
 
-App pessoal de controle de figurinhas do Álbum Panini Copa 2026 (980 figurinhas).
+App pessoal de controle de figurinhas do Álbum Panini Copa 2026 (999 figurinhas:
+as 980 oficiais + seleções clássicas FWC 9-13 + página Coca-Cola CC 1-14).
 Coleção armazenada no **Firestore** (conta Google do dono); o cache local do
 SDK segura quedas de rede e sobe as escritas pendentes quando a conexão volta.
 

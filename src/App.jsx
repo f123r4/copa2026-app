@@ -14,7 +14,6 @@ export default function App() {
   const [colecao, setColecao] = useState(novaColecao());
   const [pronto, setPronto] = useState(false);
   const [aba, setAba] = useState("album");
-  const [modoCorrigir, setModoCorrigir] = useState(false);
   const [toast, setToast] = useState("");
   const timerSalvar = useRef(null);
   const timerToast = useRef(null);
@@ -67,16 +66,17 @@ export default function App() {
     timerToast.current = setTimeout(() => setToast(""), 2200);
   };
 
-  const tocar = (code, n) => {
+  const ajustar = (code, n, f) => {
     setColecao(prev => {
       const k = `${code}-${n}`;
-      const atual = prev.counts[k] || 0;
-      const novo = modoCorrigir ? Math.max(0, atual - 1) : atual + 1;
+      const novo = f(prev.counts[k] || 0);
       const counts = { ...prev.counts };
-      if (novo === 0) delete counts[k]; else counts[k] = novo;
+      if (novo <= 0) delete counts[k]; else counts[k] = novo;
       return { ...prev, counts, updatedAt: new Date().toISOString() };
     });
   };
+  const tocar = (code, n) => ajustar(code, n, atual => atual + 1);
+  const definir = (code, n, valor) => ajustar(code, n, () => valor);
 
   const aplicarOps = ops => setColecao(prev => aplicar(prev, ops).colecao);
   const st = useMemo(() => estatisticas(colecao), [colecao]);
@@ -126,7 +126,7 @@ export default function App() {
 
       {!pronto && <p style={{ textAlign: "center", color: T.cinza, padding: 24 }}>Carregando sua coleção…</p>}
       {pronto && aba === "album" && (
-        <Album colecao={colecao} aoTocar={tocar} modoCorrigir={modoCorrigir} setModoCorrigir={setModoCorrigir} />
+        <Album colecao={colecao} aoTocar={tocar} aoDefinir={definir} />
       )}
       {pronto && aba === "adicionar" && (
         <Adicionar colecao={colecao} aoAplicar={aplicarOps} avisar={avisar} />

@@ -1,14 +1,15 @@
 import { useState } from "react";
-import { SECOES, ehFoil } from "../core/catalogo.js";
+import { SECOES, ehFoil, secao } from "../core/catalogo.js";
 import { chave, estatisticasSecao } from "../core/colecao.js";
 import { T } from "./estilo.js";
 import { bandeira } from "./bandeiras.js";
 
 const GRUPOS = ["★", ..."ABCDEFGHIJKL".split("")];
 
-export default function Album({ colecao, aoTocar, modoCorrigir, setModoCorrigir }) {
+export default function Album({ colecao, aoTocar, aoDefinir }) {
   const [abertos, setAbertos] = useState({ BRA: true });
   const [filtro, setFiltro] = useState("todas"); // todas | faltantes | repetidas
+  const [painel, setPainel] = useState(null); // { code, n } da figurinha em ajuste
 
   const visivel = (code, n) => {
     const c = colecao.counts[chave(code, n)] || 0;
@@ -26,13 +27,9 @@ export default function Album({ colecao, aoTocar, modoCorrigir, setModoCorrigir 
             {r}
           </button>
         ))}
-        <button className="chip" onClick={() => setModoCorrigir(m => !m)} aria-pressed={modoCorrigir}
-          style={{ marginLeft: "auto", background: modoCorrigir ? T.red : "#fff", color: modoCorrigir ? "#fff" : T.ink, border: `1px solid ${T.line}` }}>
-          {modoCorrigir ? "− removendo" : "− corrigir"}
-        </button>
       </div>
       <p style={{ fontSize: 13, color: T.cinza, margin: "0 2px 12px" }}>
-        Toque marca; toques extras somam repetidas. Douradas = metalizadas.
+        Toque marca a figurinha; toque de novo para ajustar repetidas ou remover. Douradas = metalizadas.
       </p>
 
       {GRUPOS.map(g => (
@@ -66,7 +63,8 @@ export default function Album({ colecao, aoTocar, modoCorrigir, setModoCorrigir 
                       const foil = ehFoil(sec.code, n);
                       const cls = c === 0 ? (foil ? "cell foilmiss" : "cell miss") : (foil ? "cell foilhave" : "cell have");
                       return (
-                        <button key={n} className={cls} onClick={() => aoTocar(sec.code, n)}
+                        <button key={n} className={cls}
+                          onClick={() => c === 0 ? aoTocar(sec.code, n) : setPainel({ code: sec.code, n })}
                           aria-label={`${sec.code} ${n}: ${c === 0 ? "não tenho" : c === 1 ? "tenho" : `tenho + ${c - 1} repetidas`}`}>
                           {n}
                           {c >= 2 && <span className="badge">+{c - 1}</span>}
@@ -80,6 +78,54 @@ export default function Album({ colecao, aoTocar, modoCorrigir, setModoCorrigir 
           })}
         </section>
       ))}
+
+      {painel && (
+        <PainelAjuste code={painel.code} n={painel.n} colecao={colecao}
+          aoDefinir={aoDefinir} aoFechar={() => setPainel(null)} />
+      )}
     </main>
+  );
+}
+
+// painel − n + : ajusta repetidas ou remove a figurinha tocada
+function PainelAjuste({ code, n, colecao, aoDefinir, aoFechar }) {
+  const c = colecao.counts[chave(code, n)] || 0;
+  const menos = () => {
+    if (c <= 1) { aoDefinir(code, n, 0); aoFechar(); return; }
+    aoDefinir(code, n, c - 1);
+  };
+  const btn = {
+    width: 56, height: 56, borderRadius: "50%", border: `1px solid ${T.line}`,
+    background: T.paper, fontSize: 26, fontWeight: 800, cursor: "pointer", color: T.ink,
+  };
+  return (
+    <div role="dialog" aria-modal="true" aria-label={`Ajustar ${code} ${n}`} onClick={aoFechar}
+      style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,.45)", zIndex: 40, display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
+      <div onClick={e => e.stopPropagation()}
+        style={{ background: "#fff", width: "100%", maxWidth: 560, borderRadius: "16px 16px 0 0", padding: "18px 16px calc(18px + env(safe-area-inset-bottom))" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
+          <span aria-hidden style={{ fontSize: 22 }}>{bandeira(code)}</span>
+          <span className="cond" style={{ fontSize: 20, fontWeight: 800, color: T.pitch }}>{code} {n}</span>
+          <span style={{ fontSize: 14, color: T.cinza }}>{secao(code)?.nome}</span>
+        </div>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 24, margin: "14px 0 4px" }}>
+          <button style={btn} onClick={menos} aria-label="uma a menos">−</button>
+          <span className="cond" style={{ fontSize: 40, fontWeight: 800, minWidth: 56, textAlign: "center" }}>{c}</span>
+          <button style={btn} onClick={() => aoDefinir(code, n, c + 1)} aria-label="uma a mais">+</button>
+        </div>
+        <p style={{ textAlign: "center", fontSize: 13, color: T.cinza, margin: "0 0 14px" }}>
+          {c === 1 ? "tenho, sem repetidas" : `tenho + ${c - 1} repetida${c > 2 ? "s" : ""}`}
+        </p>
+        <div style={{ display: "flex", gap: 8 }}>
+          <button className="botaolargo" style={{ background: "#fdecea", color: T.red, flex: 1 }}
+            onClick={() => { aoDefinir(code, n, 0); aoFechar(); }}>
+            Remover tudo
+          </button>
+          <button className="botaolargo" style={{ background: T.pitch, color: "#fff", flex: 1.4 }} onClick={aoFechar}>
+            OK
+          </button>
+        </div>
+      </div>
+    </div>
   );
 }

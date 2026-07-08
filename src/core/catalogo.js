@@ -1,11 +1,13 @@
 // catalogo.js — dado estático do Álbum Panini FIFA World Cup 2026
-// 980 figurinhas: S26 (1) + FWC (8) + FM (11) + 48 seleções × 20
+// 999 figurinhas: S26 (1) + FWC (13, sendo 9-13 as seleções clássicas)
+// + FM (11) + CC (14, página extra Coca-Cola) + 48 seleções × 20
 // Por seleção: nº1 escudo metalizado, nº2–19 jogadores, nº20 foto do time
 
 export const SECOES = [
   { code: "S26", nome: "SOMOS26", tam: 1, foilTodas: true, grupo: "★" },
-  { code: "FWC", nome: "FWC — Copa, bola e sedes", tam: 8, foilTodas: true, grupo: "★" },
+  { code: "FWC", nome: "FWC — Copa, sedes e seleções clássicas", tam: 13, foilTodas: true, grupo: "★" },
   { code: "FM", nome: "FIFA Museum", tam: 11, foilTodas: false, grupo: "★" },
+  { code: "CC", nome: "Coca-Cola (página extra)", tam: 14, foilTodas: false, grupo: "★" },
   // Grupo A–L, ordem do álbum
   { code: "MEX", nome: "México", tam: 20, grupo: "A" },
   { code: "RSA", nome: "África do Sul", tam: 20, grupo: "A" },
@@ -57,7 +59,7 @@ export const SECOES = [
   { code: "PAN", nome: "Panamá", tam: 20, grupo: "L" },
 ];
 
-export const TOTAL = SECOES.reduce((a, s) => a + s.tam, 0); // 980
+export const TOTAL = SECOES.reduce((a, s) => a + s.tam, 0); // 999
 
 const porCodigo = new Map(SECOES.map(s => [s.code, s]));
 
@@ -121,6 +123,7 @@ const APELIDOS_BASE = {
   S26: ["somos26", "somos 26", "s26"],
   FWC: ["fwc"],
   FM: ["fm", "museum", "museu"],
+  CC: ["coca", "coca cola", "cocacola"],
 };
 
 // índice apelido→código, incluindo o próprio código FIFA em minúsculas

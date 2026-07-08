@@ -15,7 +15,7 @@ const ISO = {
 const ESPECIAIS = {
   SCO: "\u{1F3F4}\u{E0067}\u{E0062}\u{E0073}\u{E0063}\u{E0074}\u{E007F}",
   ENG: "\u{1F3F4}\u{E0067}\u{E0062}\u{E0065}\u{E006E}\u{E0067}\u{E007F}",
-  S26: "⭐", FWC: "🏆", FM: "🏛️",
+  S26: "⭐", FWC: "🏆", FM: "🏛️", CC: "🥤",
 };
 
 export function bandeira(code) {
