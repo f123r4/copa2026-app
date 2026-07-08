@@ -1,0 +1,14 @@
+rules_version = '2';
+// Regras do Firestore — cada usuário lê e escreve APENAS o próprio documento.
+// Publicar no console: Firestore Database → Regras → colar → Publicar.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /colecoes/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+    // todo o resto: negado
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
