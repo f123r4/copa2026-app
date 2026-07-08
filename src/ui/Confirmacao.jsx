@@ -1,5 +1,6 @@
 import { T } from "./estilo.js";
 import { secao } from "../core/catalogo.js";
+import { bandeira } from "./bandeiras.js";
 
 // mudancas: [{ code, n, antes, depois }] · avisos: [string]
 export default function Confirmacao({ mudancas, avisos, aoConfirmar, aoEditar, aoCancelar }) {
@@ -31,6 +32,7 @@ export default function Confirmacao({ mudancas, avisos, aoConfirmar, aoEditar, a
         <div style={{ overflowY: "auto", padding: "0 16px", flex: 1 }}>
           {[...porSecao.entries()].map(([code, ms]) => (
             <p key={code} style={{ fontSize: 14, margin: "6px 0" }}>
+              <span aria-hidden>{bandeira(code)} </span>
               <b className="cond" style={{ fontSize: 16 }}>{code}</b>
               <span style={{ color: T.cinza }}> {secao(code)?.nome}</span><br />
               {ms.map(rotulo).join(" · ")}

@@ -1,6 +1,7 @@
 import { useMemo, useState, useRef } from "react";
 import { serializar, cruzar, gerarProposta, restaurar } from "../core/troca.js";
 import { T } from "./estilo.js";
+import { bandeira } from "./bandeiras.js";
 
 export default function Troca({ colecao, aoRestaurar, avisar }) {
   const [textoAmigo, setTextoAmigo] = useState("");
@@ -84,13 +85,13 @@ export default function Troca({ colecao, aoRestaurar, avisar }) {
               <div className="cond" style={{ fontWeight: 800, color: T.green, fontSize: 15 }}>VOCÊ PODE DAR ({resultado.dou.length})</div>
               {resultado.dou.length === 0
                 ? <p style={{ fontSize: 13, color: T.cinza, margin: "4px 0" }}>Nenhuma repetida sua está nas faltantes dele.</p>
-                : agrupar(resultado.dou).map(([code, ns]) => <p key={code} style={{ fontSize: 14, margin: "4px 0" }}><b>{code}</b>: {ns.join(", ")}</p>)}
+                : agrupar(resultado.dou).map(([code, ns]) => <p key={code} style={{ fontSize: 14, margin: "4px 0" }}>{bandeira(code)} <b>{code}</b>: {ns.join(", ")}</p>)}
             </div>
             <div style={{ borderLeft: `4px solid ${T.red}`, paddingLeft: 10, marginBottom: 12 }}>
               <div className="cond" style={{ fontWeight: 800, color: T.red, fontSize: 15 }}>ELE PODE TE DAR ({resultado.recebo.length})</div>
               {resultado.recebo.length === 0
                 ? <p style={{ fontSize: 13, color: T.cinza, margin: "4px 0" }}>Nenhuma repetida dele está entre as suas faltantes.</p>
-                : agrupar(resultado.recebo).map(([code, ns]) => <p key={code} style={{ fontSize: 14, margin: "4px 0" }}><b>{code}</b>: {ns.join(", ")}</p>)}
+                : agrupar(resultado.recebo).map(([code, ns]) => <p key={code} style={{ fontSize: 14, margin: "4px 0" }}>{bandeira(code)} <b>{code}</b>: {ns.join(", ")}</p>)}
             </div>
             {(resultado.dou.length > 0 || resultado.recebo.length > 0) && (
               <button className="botaolargo" onClick={() => copiar(gerarProposta(resultado), "Proposta copiada!")}

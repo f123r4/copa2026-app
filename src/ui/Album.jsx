@@ -2,6 +2,7 @@ import { useState } from "react";
 import { SECOES, ehFoil } from "../core/catalogo.js";
 import { chave, estatisticasSecao } from "../core/colecao.js";
 import { T } from "./estilo.js";
+import { bandeira } from "./bandeiras.js";
 
 const GRUPOS = ["★", ..."ABCDEFGHIJKL".split("")];
 
@@ -49,6 +50,7 @@ export default function Album({ colecao, aoTocar, modoCorrigir, setModoCorrigir 
                 <button onClick={() => setAbertos(o => ({ ...o, [sec.code]: !o[sec.code] }))}
                   aria-expanded={aberto}
                   style={{ width: "100%", display: "flex", alignItems: "center", gap: 10, padding: "10px 12px", background: "transparent", border: "none", cursor: "pointer", textAlign: "left" }}>
+                  <span aria-hidden style={{ fontSize: 18 }}>{bandeira(sec.code)}</span>
                   <span className="cond" style={{ fontWeight: 800, fontSize: 17, color: st.completa ? T.green : T.ink }}>
                     {st.completa ? "✓ " : ""}{sec.code}
                   </span>
