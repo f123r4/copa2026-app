@@ -41,9 +41,9 @@ export default function Compartilhar({ colecao, avisar }) {
 
   return (
     <main style={{ padding: "14px 14px 90px", maxWidth: 560, margin: "0 auto" }}>
-      <Painel titulo="FIGURINHAS FALTANDO" itens={r.faltando} cor={T.red}
+      <Painel titulo="FIGURINHAS FALTANDO" total={r.st.faltantes} itens={r.faltando} cor={T.red}
         vazio="nenhuma — álbum completo! 🎉" />
-      <Painel titulo="FIGURINHAS REPETIDAS" itens={r.repetidas} cor={T.green}
+      <Painel titulo="FIGURINHAS REPETIDAS" total={r.st.repetidas} itens={r.repetidas} cor={T.green}
         vazio="nenhuma repetida no momento." />
 
       <div className="cartao">
@@ -67,11 +67,11 @@ export default function Compartilhar({ colecao, avisar }) {
   );
 }
 
-function Painel({ titulo, itens, cor, vazio }) {
+function Painel({ titulo, total, itens, cor, vazio }) {
   return (
     <div className="cartao" style={{ marginBottom: 12 }}>
       <h2 className="cond" style={{ margin: "0 0 10px", fontSize: 18, fontWeight: 800, color: cor }}>
-        {titulo} ({itens.length ? itens.length : 0})
+        {titulo} ({total})
       </h2>
       {itens.length === 0
         ? <p style={{ fontSize: 13, color: T.cinza, margin: 0 }}>{vazio}</p>
@@ -159,9 +159,9 @@ export async function gerarCartao({ st, faltando, repetidas }) {
 
   // ── painéis ──
   let y = HEADER + ENTRE;
-  y = painel(ctx, y, `FIGURINHAS FALTANDO (${faltando.length})`, fal, T.red, "nenhuma — álbum completo! 🎉");
+  y = painel(ctx, y, `FIGURINHAS FALTANDO (${st.faltantes})`, fal, T.red, "nenhuma — álbum completo! 🎉");
   y += ENTRE;
-  painel(ctx, y, `FIGURINHAS REPETIDAS (${repetidas.length})`, rep, T.green, "nenhuma repetida");
+  painel(ctx, y, `FIGURINHAS REPETIDAS (${st.repetidas})`, rep, T.green, "nenhuma repetida");
 
   // ── rodapé ──
   ctx.font = '600 26px Barlow, system-ui, sans-serif';
