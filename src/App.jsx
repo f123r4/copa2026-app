@@ -7,6 +7,7 @@ import Entrar from "./ui/Entrar.jsx";
 import Album from "./ui/Album.jsx";
 import Adicionar from "./ui/Adicionar.jsx";
 import Troca from "./ui/Troca.jsx";
+import Compartilhar from "./ui/Compartilhar.jsx";
 
 export default function App() {
   const [usuario, setUsuario] = useState(undefined); // undefined = verificando
@@ -133,6 +134,9 @@ export default function App() {
       {pronto && aba === "troca" && (
         <Troca colecao={colecao} aoRestaurar={c => setColecao({ ...c, updatedAt: new Date().toISOString() })} avisar={avisar} />
       )}
+      {pronto && aba === "resumo" && (
+        <Compartilhar colecao={colecao} avisar={avisar} />
+      )}
 
       {toast && (
         <div role="status" style={{ position: "fixed", bottom: 74, left: "50%", transform: "translateX(-50%)", background: T.ink, color: T.paper, padding: "10px 18px", borderRadius: 999, zIndex: 50, fontWeight: 600, fontSize: 14, maxWidth: "88vw" }}>
@@ -141,7 +145,7 @@ export default function App() {
       )}
 
       <nav style={{ position: "fixed", bottom: 0, left: 0, right: 0, zIndex: 30, background: "#fff", borderTop: `1px solid ${T.line}`, display: "flex", paddingBottom: "env(safe-area-inset-bottom)" }}>
-        {[["album", "📖", "Álbum"], ["adicionar", "➕", "Adicionar"], ["troca", "🤝", "Troca"]].map(([id, icone, rotulo]) => (
+        {[["album", "📖", "Álbum"], ["adicionar", "➕", "Adicionar"], ["troca", "🤝", "Troca"], ["resumo", "📤", "Resumo"]].map(([id, icone, rotulo]) => (
           <button key={id} onClick={() => setAba(id)}
             style={{ flex: 1, padding: "10px 0 8px", border: "none", background: "transparent", cursor: "pointer", color: aba === id ? T.pitch : "#8a8471", fontWeight: aba === id ? 800 : 600, fontSize: 12 }}>
             <div style={{ fontSize: 20 }}>{icone}</div>

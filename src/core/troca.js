@@ -52,6 +52,25 @@ export function serializar(colecao, { titulo = "⚽ Álbum Copa 2026" } = {}) {
   ].join("\n");
 }
 
+// ── resumo estruturado (mesma varredura de serializar, para a UI visual) ──
+// Retorna { st, faltando: [{code, itens}], repetidas: [{code, itens}] },
+// com itens já compactados ("3 7 12-15" / "5 9x2").
+export function resumo(colecao) {
+  const st = estatisticas(colecao);
+  const faltando = [], repetidas = [];
+  for (const s of SECOES) {
+    const f = [], r = [];
+    for (let n = 1; n <= s.tam; n++) {
+      const c = colecao.counts[chave(s.code, n)] || 0;
+      if (c === 0) f.push(n);
+      if (c >= 2) r.push(c === 2 ? String(n) : `${n}x${c - 1}`);
+    }
+    if (f.length) faltando.push({ code: s.code, itens: compactar(f) });
+    if (r.length) repetidas.push({ code: s.code, itens: r.join(" ") });
+  }
+  return { st, faltando, repetidas };
+}
+
 // ── leitura tolerante de uma lista (minha ou do amigo) ──
 // Retorna { faltam: Set<"CODE-n">, repetidas: Map<"CODE-n", extra>,
 //           secoesCitadas: Set<code>, avisos: [] }
