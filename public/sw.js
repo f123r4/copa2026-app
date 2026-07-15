@@ -1,6 +1,6 @@
 // Service Worker — cache-first para funcionamento 100% offline.
 // Versão: mude o sufixo para invalidar o cache em cada release.
-const CACHE = "copa2026-v2";
+const CACHE = "copa2026-v3";
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(["./", "./index.html"])));
