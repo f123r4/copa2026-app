@@ -33,6 +33,10 @@ export const CSS_GLOBAL = `
            align-items: center; justify-content: center; padding: 0 4px; font-weight: 800;
            box-shadow: 0 1px 2px rgba(0,0,0,.3); }
   .chip { border: none; padding: 6px 12px; border-radius: 999px; font-weight: 800; cursor: pointer; font-size: 13px; }
+  .campobusca { width: 100%; font-family: inherit; font-size: 15px; padding: 10px 36px 10px 14px;
+                border: 1px solid ${T.line}; border-radius: 999px; background: #fff; color: ${T.ink}; }
+  .campobusca:focus-visible { outline: 3px solid ${T.gold}; outline-offset: 1px; }
+  .campobusca::-webkit-search-cancel-button { display: none; }
   .cartao { background: #fff; border: 1px solid ${T.line}; border-radius: 12px; padding: 14px; }
   .areatexto { width: 100%; font-size: 13px; font-family: ui-monospace, monospace;
                border: 1px solid ${T.line}; border-radius: 8px; padding: 8px; resize: vertical; }

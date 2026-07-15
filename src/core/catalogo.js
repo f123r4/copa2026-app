@@ -141,6 +141,19 @@ export const resolverSecao = texto => {
   return indiceApelidos.get(chave) || null;
 };
 
+/** Filtro de busca ao digitar: sigla, nome ou apelido contendo o texto. */
+export const combinaBusca = (code, texto) => {
+  const q = semAcento(String(texto).toLowerCase().trim());
+  if (!q) return true;
+  const s = porCodigo.get(code);
+  if (!s) return false;
+  return (
+    s.code.toLowerCase().includes(q) ||
+    semAcento(s.nome.toLowerCase()).includes(q) ||
+    (APELIDOS_BASE[code] || []).some(a => a.includes(q))
+  );
+};
+
 /** Sugestão por distância de edição ≤ 2 para "quis dizer...?" */
 export const sugerirSecao = texto => {
   const alvo = semAcento(String(texto).toLowerCase().trim());

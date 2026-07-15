@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { SECOES, ehFoil, secao } from "../core/catalogo.js";
+import { SECOES, ehFoil, secao, combinaBusca } from "../core/catalogo.js";
 import { chave, estatisticasSecao } from "../core/colecao.js";
 import { T } from "./estilo.js";
 import { bandeira } from "./bandeiras.js";
@@ -9,8 +9,10 @@ const GRUPOS = ["★", ..."ABCDEFGHIJKL".split("")];
 export default function Album({ colecao, aoTocar, aoDefinir }) {
   const [abertos, setAbertos] = useState({ BRA: true });
   const [filtro, setFiltro] = useState("todas"); // todas | faltantes | repetidas
+  const [busca, setBusca] = useState("");
   const [painel, setPainel] = useState(null); // { code, n } da figurinha em ajuste
 
+  const buscando = busca.trim() !== "";
   const visivel = (code, n) => {
     const c = colecao.counts[chave(code, n)] || 0;
     if (filtro === "faltantes") return c === 0;
@@ -20,6 +22,18 @@ export default function Album({ colecao, aoTocar, aoDefinir }) {
 
   return (
     <main style={{ padding: "12px 12px 90px", maxWidth: 560, margin: "0 auto" }}>
+      <div style={{ position: "relative", marginBottom: 10 }}>
+        <input type="search" className="campobusca" value={busca}
+          onChange={e => setBusca(e.target.value)}
+          placeholder="Buscar time — sigla ou nome (ex.: BRA, holanda)"
+          aria-label="Buscar seleção por sigla ou nome" />
+        {buscando && (
+          <button onClick={() => setBusca("")} aria-label="Limpar busca"
+            style={{ position: "absolute", right: 8, top: "50%", transform: "translateY(-50%)", border: "none", background: "transparent", fontSize: 18, color: T.cinza, cursor: "pointer", padding: 4 }}>
+            ✕
+          </button>
+        )}
+      </div>
       <div style={{ display: "flex", gap: 8, marginBottom: 10, flexWrap: "wrap" }}>
         {[["todas", "Todas"], ["faltantes", "Só faltantes"], ["repetidas", "Só repetidas"]].map(([v, r]) => (
           <button key={v} className="chip" onClick={() => setFiltro(v)}
@@ -32,14 +46,23 @@ export default function Album({ colecao, aoTocar, aoDefinir }) {
         Toque marca a figurinha; toque de novo para ajustar repetidas ou remover. Douradas = metalizadas.
       </p>
 
-      {GRUPOS.map(g => (
+      {buscando && !SECOES.some(s => combinaBusca(s.code, busca)) && (
+        <p style={{ textAlign: "center", color: T.cinza, fontSize: 14, margin: "24px 0" }}>
+          Nenhuma seleção encontrada para “{busca.trim()}”.
+        </p>
+      )}
+
+      {GRUPOS.map(g => {
+        const doGrupo = SECOES.filter(s => s.grupo === g && combinaBusca(s.code, busca));
+        if (doGrupo.length === 0) return null;
+        return (
         <section key={g} style={{ marginBottom: 18 }}>
           <h2 className="cond" style={{ fontSize: 15, fontWeight: 800, letterSpacing: ".12em", color: T.pitch, borderBottom: `2px solid ${T.pitch}`, paddingBottom: 4, margin: "0 0 8px" }}>
             {g === "★" ? "ESPECIAIS DO ÁLBUM" : `GRUPO ${g}`}
           </h2>
-          {SECOES.filter(s => s.grupo === g).map(sec => {
+          {doGrupo.map(sec => {
             const st = estatisticasSecao(colecao, sec.code);
-            const aberto = !!abertos[sec.code];
+            const aberto = buscando || !!abertos[sec.code];
             const numeros = Array.from({ length: sec.tam }, (_, i) => i + 1).filter(n => visivel(sec.code, n));
             if (filtro !== "todas" && numeros.length === 0) return null;
             return (
@@ -77,7 +100,8 @@ export default function Album({ colecao, aoTocar, aoDefinir }) {
             );
           })}
         </section>
-      ))}
+        );
+      })}
 
       {painel && (
         <PainelAjuste code={painel.code} n={painel.n} colecao={colecao}
